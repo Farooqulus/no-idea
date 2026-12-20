@@ -1,0 +1,22 @@
+{
+  "routes": [
+    { "path": "/", "title": "NO IDEA" },
+    { "path": "/login", "title": "Sign in" },
+    { "path": "/mode-select", "title": "Choose your path" },
+    { "path": "/dashboard", "title": "Overview" },
+    { "path": "/ideas", "title": "My Ideas" },
+    { "path": "/ideas/new", "title": "New idea" },
+    { "path": "/requirements/chat", "title": "Requirement room" },
+    { "path": "/idea-market", "title": "Idea market" },
+    { "path": "/discover", "title": "Discovery" },
+    { "path": "/developers", "title": "Developers" },
+    { "path": "/developers/:id", "title": "Developer profile" },
+    { "path": "/workspaces", "title": "Workspaces" },
+    { "path": "/agreements", "title": "Agreements" },
+    { "path": "/notifications", "title": "Notifications" },
+    { "path": "/rover", "title": "Rover AI" },
+    { "path": "/profile", "title": "Profile" },
+    { "path": "/settings", "title": "Settings" },
+    { "path": "/404", "title": "Not found" }
+  ]
+}

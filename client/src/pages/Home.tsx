@@ -1,70 +1,127 @@
-import { ArrowUpRight, Check, ChevronDown, Circle, Layers3, Menu, MoveUpRight, Play, Sparkles, Users, Zap } from "lucide-react";
-import { Link } from "wouter";
-import { useEffect, useState } from "react";
-import DeveloperConstellation from "../components/DeveloperConstellation";
-import IdeaUniverse from "../components/IdeaUniverse";
-import RoverOrb, { RoverOrbState } from "../components/RoverOrb";
-import SpaceField from "../components/SpaceField";
-import { Developer, developers } from "../services/collaboration";
+import { ArrowDown, ArrowUpRight, Menu, Pause, Play, Radio, ScanLine, X } from "lucide-react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "wouter";
+import ParticleSocialFooter from "../components/ParticleSocialFooter";
 
-const workflow = [
-  ["01", "Capture the spark", "Drop in the rough thought, voice note, question, or half-written brief."],
-  ["02", "Shape the direction", "Rover turns the messy first draft into a clear opportunity and next move."],
-  ["03", "Find the right people", "Discover people with the skills, context, and energy to move it forward."],
-  ["04", "Build in the open", "Keep decisions, tasks, files, and momentum in one shared workspace."],
-];
-const workspaceSignals = [
-  ["Brief", "A clear problem worth solving", "amber"],
-  ["People", "Three collaborators in orbit", "ice"],
-  ["Next move", "Validate the first prototype", "green"],
-];
-const team = [
-  { name: "Farhaan Muhammed J K", role: "Founder · Product & systems", work: "Frontend Implementation · Integration", linkedin: "https://www.linkedin.com/in/farhaan-mjk?utm_source=share_via&utm_content=profile&utm_medium=member_android", accent: "amber" },
-  { name: "Spencer Jubily", role: "Product · Experience & direction", work: "Semantic Similarity · Developer Matching", linkedin: "https://www.linkedin.com/in/spencer-jubily?utm_source=share_via&utm_content=profile&utm_medium=member_android", accent: "ice" },
-  { name: "Fabena Franklin Fernandez", role: "Design · Research & craft", work: "LLM Chatbot · Requirement Elicitation", linkedin: "https://www.linkedin.com/in/fabena-franklin-fernandez-5108942b8?utm_source=share_via&utm_content=profile&utm_medium=member_android", accent: "green" },
-  { name: "Miraclin Charles Williams", role: "Engineering · Prototyping & build", work: "UI/UX Design · Idea Validation frontend", linkedin: "https://www.linkedin.com/in/miraclin-charles-williams-35274a281?utm_source=share_via&utm_content=profile&utm_medium=member_android", accent: "coral" },
+const PixelSpaceScene3D = lazy(() => import("../components/PixelSpaceScene3D"));
+
+const chapters = [
+  ["01", "CAPTURE", "Turn the first thought into a signal."],
+  ["02", "DECODE", "Rover asks the questions underneath it."],
+  ["03", "MATCH", "Find a builder orbiting the same problem."],
+  ["04", "LAUNCH", "Move from signal to something real."],
 ];
 
 export default function Home() {
+  const [, navigate] = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [activeSection, setActiveSection] = useState("hero");
-  const [activeWorkflow, setActiveWorkflow] = useState(0);
-  const [selectedSignal, setSelectedSignal] = useState("Select an idea or person to explore it.");
-  const [selectedDeveloper, setSelectedDeveloper] = useState<Developer | null>(null);
-  const [roverState, setRoverState] = useState<RoverOrbState>("idle");
-  const [cameraMode, setCameraMode] = useState<"guided" | "free">("guided");
+  const [motionPaused, setMotionPaused] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    let frame = 0;
-    const ids = ["hero", "workflow", "workspace", "people", "team"];
-    const sections = ids.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
-    const observer = new IntersectionObserver((entries) => entries.forEach((entry) => entry.isIntersecting && setActiveSection(entry.target.id)), { rootMargin: "-35% 0px -45%", threshold: .01 });
-    sections.forEach((section) => observer.observe(section));
-    const onScroll = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => { setScrolled(window.scrollY > 32); setScrollProgress(Math.min(window.scrollY / Math.max(document.documentElement.scrollHeight - window.innerHeight, 1), 1)); }); };
-    onScroll(); window.addEventListener("scroll", onScroll, { passive: true });
-    return () => { cancelAnimationFrame(frame); observer.disconnect(); window.removeEventListener("scroll", onScroll); };
+    const onScroll = () => setScrolled(window.scrollY > 28);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const handleRover = () => setRoverState((current) => { if (current === "idle") return "listening"; if (current === "listening") return "responding"; document.querySelector("#workflow")?.scrollIntoView({ behavior: "smooth" }); return "idle"; });
-  const jumpToWorkflow = (index: number) => { setActiveWorkflow(index); document.querySelector("#workflow")?.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const syncPreference = () => setMotionPaused(preference.matches);
+    preference.addEventListener("change", syncPreference);
+    return () => preference.removeEventListener("change", syncPreference);
+  }, []);
 
-  return <main className="site-shell platform-shell" onPointerMove={(event) => { document.documentElement.style.setProperty("--pointer-x", `${event.clientX / window.innerWidth}`); document.documentElement.style.setProperty("--pointer-y", `${event.clientY / window.innerHeight}`); }}>
-    <SpaceField progress={scrollProgress} activeChapter={activeWorkflow} activeSection={activeSection} cameraMode={cameraMode} onToggleCamera={() => setCameraMode((mode) => mode === "guided" ? "free" : "guided")} />
-    <header className={`site-nav ${scrolled ? "is-scrolled" : ""}`}><Link href="/" className="wordmark" aria-label="NO IDEA home"><span className="mark">◌</span> NO IDEA</Link><nav id="primary-navigation" className={menuOpen ? "nav-links open" : "nav-links"} aria-label="Primary navigation"><a href="#workflow" onClick={() => setMenuOpen(false)}>How it works</a><a href="#workspace" onClick={() => setMenuOpen(false)}>Workspace</a><a href="#people" onClick={() => setMenuOpen(false)}>Find people</a><a href="#team" onClick={() => setMenuOpen(false)}>Our team</a><Link href="/login" className="nav-login">Sign in <ArrowUpRight size={14} /></Link></nav><button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} aria-controls="primary-navigation"><Menu size={19} /></button></header>
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        menuToggleRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
 
-    <section id="hero" className={`hero-section platform-hero flow-section ${activeSection === "hero" ? "active" : ""}`}><div className="hero-grain" /><div className="hero-copy"><p className="eyebrow"><span className="signal-dot" /> A calmer way to start and build</p><h1>From first spark<br /><em>to shared momentum.</em></h1><p className="hero-lede">Turn a rough idea into a clear plan, a working team, and a place to keep moving.</p><div className="hero-actions"><Link href="/login" className="button button-primary">Start a project <MoveUpRight size={16} /></Link><a href="#workflow" className="button button-quiet"><Play size={14} /> See how it works</a></div><div className="hero-proof"><span><Check size={13} /> A clear next step</span><span><Users size={13} /> People around the work</span></div></div><div className="hero-visual" style={{ "--scroll-progress": scrollProgress } as React.CSSProperties}><IdeaUniverse onSelect={(node) => setSelectedSignal(`${node.label} · ${node.detail}`)} /><div className="selected-signal" aria-live="polite">/ {selectedSignal}</div></div><div className="hero-footer"><span>NO IDEA / 01</span><span>Drag to explore the field <ChevronDown size={14} /></span><span>© 2026</span></div></section>
+  return (
+    <div className={`pixel-site-shell ${motionPaused ? "motion-paused" : ""}`}>
+      <a className="pixel-skip-link" href="#main-content">Skip to main content</a>
+      <header className={`pixel-nav ${scrolled ? "is-scrolled" : ""}`}>
+        <Link href="/" className="pixel-wordmark" aria-label="NO IDEA home">
+          <span className="pixel-wordmark-mark">✦</span>
+          <span>NO IDEA</span>
+          <small>FIELD_01</small>
+        </Link>
+        <nav id="pixel-primary-navigation" className={menuOpen ? "pixel-nav-links open" : "pixel-nav-links"} aria-label="Primary navigation">
+          <a href="#signal" onClick={() => setMenuOpen(false)}>Signal</a>
+          <a href="#protocol" onClick={() => setMenuOpen(false)}>Protocol</a>
+          <a href="#routes" onClick={() => setMenuOpen(false)}>Routes</a>
+          <Link href="/login" className="pixel-nav-login">ENTER FIELD <ArrowUpRight size={14} /></Link>
+        </nav>
+        <button className="pixel-motion-toggle" onClick={() => setMotionPaused((paused) => !paused)} aria-label={motionPaused ? "Resume decorative motion" : "Pause decorative motion"} aria-pressed={motionPaused}>
+          {motionPaused ? <Play size={14} /> : <Pause size={14} />}<span>{motionPaused ? "RESUME" : "PAUSE"}</span>
+        </button>
+        <button ref={menuToggleRef} className="pixel-menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} aria-controls="pixel-primary-navigation">
+          {menuOpen ? <X size={18} /> : <Menu size={18} />}
+        </button>
+      </header>
 
-    <RoverOrb state={roverState} onOpen={handleRover} /><div className="flow-rail" aria-label="Landing page sections">{["hero", "workflow", "workspace", "people", "team"].map((id, index) => <a key={id} href={`#${id}`} className={activeSection === id ? "active" : ""}><span>0{index + 1}</span><i /></a>)}</div>
+      <main id="main-content">
+      <section id="signal" className="pixel-hero">
+        <div className="pixel-star-layer" aria-hidden="true" />
+        <div className="pixel-hero-copy">
+          <p className="pixel-kicker"><span className="pixel-live-dot" /> INCOMING SIGNAL / 001</p>
+          <h1>NO IDEA -<br /><span>IDEA TO</span><br />REALITY</h1>
+          <p className="pixel-hero-lede">NO IDEA catches the thought before it has a name, gives it shape, and puts it in orbit with the people who can build it.</p>
+          <div className="pixel-hero-actions">
+            <Link href="/login?role=ideator" className="pixel-button pixel-button-cyan">TRANSMIT AN IDEA <ArrowUpRight size={15} /></Link>
+            <Link href="/login?role=developer" className="pixel-button pixel-button-ghost">I BUILD SIGNALS <ArrowUpRight size={15} /></Link>
+          </div>
+          <div className="pixel-readout"><span>LAT 19.0760</span><span>LONG 72.8777</span><span>ROVER LINKED</span></div>
+        </div>
+        <div className="pixel-hero-art">
+          <div className="pixel-art-frame">
+            <div className="pixel-scene pixel-scene-hero" aria-hidden="true">
+              <Suspense fallback={<div className="pixel-scene-fallback" />}><PixelSpaceScene3D variant="hero" paused={motionPaused} /></Suspense>
+            </div>
+          </div>
+          <div className="pixel-art-label label-top-right"><Radio size={13} /> SHIP / SIGNAL CARRIER</div>
+          <div className="pixel-art-label label-bottom-left"><span className="pixel-live-dot" /> LIVE ORBITAL FIELD</div>
+          <button className="pixel-art-hotspot hotspot-ship" onClick={() => navigate("/login?role=ideator")} aria-label="Enter as an ideator"><span>IDEATOR</span></button>
+          <button className="pixel-art-hotspot hotspot-planet" onClick={() => navigate("/login?role=developer")} aria-label="Enter as a developer"><span>DEVELOPER</span></button>
+        </div>
+        <div className="pixel-hero-bottom"><span>NO IDEA / 2026</span><a href="#protocol">SCROLL TO DECODE <ArrowDown size={13} /></a><span>STATUS: OPEN</span></div>
+      </section>
 
-    <section id="workflow" className={`journey-section platform-section flow-section ${activeSection === "workflow" ? "active" : ""}`}><div className="section-intro"><p className="eyebrow"><span className="signal-dot" /> A clear path through the work</p><h2>From a rough idea<br />to a plan people<br /><em>can act on.</em></h2><p>Start with what you have. Then make the next useful decision with the people who need to be part of it.</p><div className="journey-controls"><button onClick={() => setActiveWorkflow((step) => (step + workflow.length - 1) % workflow.length)} aria-label="Previous workflow step">←</button><button onClick={() => setActiveWorkflow((step) => (step + 1) % workflow.length)} aria-label="Next workflow step">→</button><span>Swipe or use arrows</span></div></div><div className="chapter-list workflow-list">{workflow.map(([num, title, desc], i) => <button className={`chapter ${activeWorkflow === i ? "active" : ""}`} key={num} onClick={() => setActiveWorkflow(i)}><span className="chapter-number">{num}</span><div className="chapter-line"><span style={{ width: `${32 + i * 18}%` }} /></div><div><h3>{title}</h3><p>{desc}</p></div><Circle size={13} strokeWidth={1} /></button>)}</div></section>
+      <section id="protocol" className="pixel-protocol">
+        <div className="pixel-section-head"><p className="pixel-kicker">THE SIGNAL PROTOCOL</p><h2>From static<br /><span>to orbit.</span></h2><p>Every meaningful build begins as a fragment. We make the fragment legible without taking the agency away from the person who saw it first.</p></div>
+        <div className="pixel-protocol-art" role="img" aria-label="Animated 3D spiral galaxy with a glowing target core and incoming beam, labeled Target / Buildable Shape">
+          <div className="pixel-scene pixel-scene-target" aria-hidden="true">
+            <Suspense fallback={<div className="pixel-scene-fallback" />}><PixelSpaceScene3D variant="target" paused={motionPaused} /></Suspense>
+          </div>
+          <div className="pixel-crosshair" /><span className="pixel-coordinate">TARGET / BUILDABLE SHAPE</span>
+        </div>
+        <div className="pixel-chapter-list">{chapters.map(([num, title, desc], i) => <div className={`pixel-chapter ${i === 0 ? "active" : ""}`} key={num}><span>{num}</span><div className="pixel-chapter-line"><i style={{ width: `${30 + i * 19}%` }} /></div><div><b>{title}</b><p>{desc}</p></div><ScanLine size={15} /></div>)}</div>
+      </section>
 
-    <section id="workspace" className={`workspace-section platform-section flow-section ${activeSection === "workspace" ? "active" : ""}`}><div className="workspace-copy"><p className="eyebrow"><span className="signal-dot" /> One place for the whole project</p><h2>Keep the work<br /><em>in view.</em></h2><p>Keep the brief, decisions, collaborators, and next action together so the project can keep moving.</p><Link href="/login" className="text-link light-link">Open your workspace <ArrowUpRight size={15} /></Link></div><div className="workspace-board"><div className="board-topline"><span><span className="live-dot" /> PROJECT SPACE / ACTIVE</span><span>Updated just now</span></div><div className="board-title"><span className="board-icon"><Sparkles size={16} /></span><div><strong>Community repair circles</strong><span>Make local skills easier to share</span></div><span className="board-progress">68%</span></div><div className="workspace-orbit"><div className="orbit-glow" /><div className="orbit-core"><Layers3 size={21} /><span>shared<br />context</span></div><span className="orbit-chip orbit-chip-a">brief</span><span className="orbit-chip orbit-chip-b">research</span><span className="orbit-chip orbit-chip-c">people</span><span className="orbit-chip orbit-chip-d">prototype</span></div><div className="signal-grid">{workspaceSignals.map(([label, value, accent]) => <div className={`signal-card signal-card-${accent}`} key={label}><span>{label}</span><strong>{value}</strong></div>)}</div><div className="board-footer"><span><Users size={13} /> 4 collaborators</span><span><Zap size={13} /> next: validate prototype</span></div></div></section>
+      <section id="routes" className="pixel-routes">
+        <div className="pixel-routes-copy"><p className="pixel-kicker">CHOOSE YOUR ORBIT</p><h2>Two ways<br /><span>forward.</span></h2><p>Sell a signal to someone ready to build it, or enter the requirement room and find the right collaborator.</p></div>
+        <div className="pixel-route-grid">
+          <Link href="/login?role=ideator" className="pixel-route-card pixel-route-ideator">
+            <div className="pixel-card-image" aria-hidden="true"><div className="pixel-scene"><Suspense fallback={<div className="pixel-scene-fallback" />}><PixelSpaceScene3D variant="planet" paused={motionPaused} /></Suspense></div></div>
+            <span className="pixel-card-code">01 / IDEATOR</span><h3>Shape the<br /><em>unknown.</em></h3><p>Give the idea a requirement brief, find a freelancer, or publish it to the builder market.</p><span className="pixel-card-link">ENTER IDEATOR ORBIT <ArrowUpRight size={14} /></span>
+          </Link>
+          <Link href="/login?role=developer" className="pixel-route-card pixel-route-developer">
+            <div className="pixel-card-image" aria-hidden="true"><div className="pixel-scene"><Suspense fallback={<div className="pixel-scene-fallback" />}><PixelSpaceScene3D variant="galaxy" paused={motionPaused} /></Suspense></div></div>
+            <span className="pixel-card-code">02 / DEVELOPER</span><h3>Catch a<br /><em>signal.</em></h3><p>Browse early ideas, acquire a signal locally, and bring your own capabilities into orbit.</p><span className="pixel-card-link">ENTER BUILDER ORBIT <ArrowUpRight size={14} /></span>
+          </Link>
+        </div>
+      </section>
 
-    <section id="people" className={`people-section platform-section flow-section ${activeSection === "people" ? "active" : ""}`}><div className="people-copy"><p className="eyebrow"><span className="signal-dot" /> Find the right people</p><h2>Find the people<br /><em>for this work.</em></h2><p>Meet developers, mentors, and collaborators by skills, context, and how they like to work.</p><div className="people-readout" aria-live="polite"><span className="readout-kicker">selected collaborator</span><strong>{selectedDeveloper ? selectedDeveloper.name : "Explore the constellation"}</strong><span>{selectedDeveloper ? `${selectedDeveloper.role} · ${selectedDeveloper.match}% fit` : "Tap a person to see the connection."}</span></div><Link href={selectedDeveloper ? `/developers/${selectedDeveloper.id}` : "/developers"} className="text-link light-link">Explore all collaborators <ArrowUpRight size={15} /></Link></div><DeveloperConstellation developers={developers} onSelect={setSelectedDeveloper} /></section>
-
-    <section id="team" className={`team-section platform-section flow-section ${activeSection === "team" ? "active" : ""}`}><div className="team-intro"><p className="eyebrow"><span className="signal-dot" /> The people behind NO IDEA</p><h2>Bring the idea.<br /><em>Build it together.</em></h2><p>Meet the people shaping NO IDEA. Touch a name to open their shared LinkedIn profile.</p></div><div className="team-grid">{team.map((member, index) => <a className={`team-card team-card-${member.accent}`} key={member.name} href={member.linkedin} target="_blank" rel="noreferrer"><span className="team-index">0{index + 1}</span><span className="team-avatar">{member.name.split(" ").map((part) => part[0]).join("").slice(0, 2)}</span><div className="team-card-copy"><h3>{member.name}</h3><p>{member.role}</p><span className="team-work-label">CONTRIBUTION</span><p className="team-work">{member.work}</p></div><span className="team-link"><ArrowUpRight size={16} /> LinkedIn</span></a>)}</div></section>
-    <footer className="site-footer"><Link href="/" className="wordmark"><span className="mark">◌</span> NO IDEA</Link><span>Bring the idea. We will help with the next step.</span><span>A workspace for people who make.</span></footer>
-  </main>;
+      <ParticleSocialFooter paused={motionPaused} />
+      </main>
+      <footer className="pixel-footer"><Link href="/" className="pixel-wordmark"><span className="pixel-wordmark-mark">✦</span><span>NO IDEA</span></Link><span>MAKE THE FIRST MOVE.</span><span>STATUS: OPEN TO SIGNALS</span></footer>
+    </div>
+  );
 }
