@@ -926,3 +926,6 @@ h1,h2,h3,p { margin-top:0; }.hero-copy h1 { font-size:clamp(54px,7.1vw,108px); l
 .login-field-error { color: var(--danger); font-size: 9px; line-height: 1.45; }
 .login-form-error { margin: -3px 0 0; color: var(--danger); font-size: 10px; line-height: 1.5; }
 .login-help-hint { color: #737d78; font-size: 9px; }
+
+.market-notice.error { border-left-color: var(--danger); background: rgba(213,131,114,.09); color: #e2bab2; }
+.market-notice.error > span { color: var(--danger); }

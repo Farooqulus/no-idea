@@ -4,8 +4,8 @@ type Shape = "idle" | "github" | "linkedin";
 type Particle = { x: number; y: number; z: number; phase: number; seed: number };
 
 const socials: { id: Exclude<Shape, "idle">; label: string; href: string }[] = [
-  { id: "github", label: "GitHub", href: "https://github.com" },
-  { id: "linkedin", label: "LinkedIn", href: "https://linkedin.com" },
+  { id: "github", label: "GitHub", href: "https://github.com/Farooqulus/no-idea" },
+  { id: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/in/farhaan-mjk" },
 ];
 
 function hash(index: number, salt: number) {

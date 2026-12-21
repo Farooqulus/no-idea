@@ -44,6 +44,12 @@ export default function Home() {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [menuOpen]);
 
+  const closeMobileMenuAndRestoreFocus = () => {
+    if (!menuOpen) return;
+    setMenuOpen(false);
+    menuToggleRef.current?.focus();
+  };
+
   return (
     <div className={`pixel-site-shell ${motionPaused ? "motion-paused" : ""}`}>
       <a className="pixel-skip-link" href="#main-content">Skip to main content</a>
@@ -54,9 +60,9 @@ export default function Home() {
           <small>FIELD_01</small>
         </Link>
         <nav id="pixel-primary-navigation" className={menuOpen ? "pixel-nav-links open" : "pixel-nav-links"} aria-label="Primary navigation">
-          <a href="#signal" onClick={() => setMenuOpen(false)}>Signal</a>
-          <a href="#protocol" onClick={() => setMenuOpen(false)}>Protocol</a>
-          <a href="#routes" onClick={() => setMenuOpen(false)}>Routes</a>
+          <a href="#signal" onClick={closeMobileMenuAndRestoreFocus}>Signal</a>
+          <a href="#protocol" onClick={closeMobileMenuAndRestoreFocus}>Protocol</a>
+          <a href="#routes" onClick={closeMobileMenuAndRestoreFocus}>Routes</a>
           <Link href="/login" className="pixel-nav-login">ENTER FIELD <ArrowUpRight size={14} /></Link>
         </nav>
         <button className="pixel-motion-toggle" onClick={() => setMotionPaused((paused) => !paused)} aria-label={motionPaused ? "Resume decorative motion" : "Pause decorative motion"} aria-pressed={motionPaused}>

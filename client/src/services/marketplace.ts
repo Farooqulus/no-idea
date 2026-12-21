@@ -11,6 +11,10 @@ export type MarketIdea = {
   updated: string;
 };
 
+export type AcquireIdeaResult =
+  | { ok: true; acquiredIds: string[] }
+  | { ok: false; error: "storage-unavailable" };
+
 const ACQUIRED_KEY = "noidea-acquired-ideas";
 
 const ideas: MarketIdea[] = [
@@ -65,8 +69,12 @@ export function loadAcquiredIdeaIds(): string[] {
   }
 }
 
-export function acquireIdea(id: string): string[] {
+export function acquireIdea(id: string): AcquireIdeaResult {
   const next = Array.from(new Set([...loadAcquiredIdeaIds(), id]));
-  localStorage.setItem(ACQUIRED_KEY, JSON.stringify(next));
-  return next;
+  try {
+    localStorage.setItem(ACQUIRED_KEY, JSON.stringify(next));
+    return { ok: true, acquiredIds: next };
+  } catch {
+    return { ok: false, error: "storage-unavailable" };
+  }
 }
