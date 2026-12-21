@@ -9,6 +9,7 @@ const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Ideas = lazy(() => import("./pages/Ideas"));
 const IdeaCreation = lazy(() => import("./pages/IdeaCreation"));
 const RequirementChat = lazy(() => import("./pages/RequirementChat"));
+const RequirementSummary = lazy(() => import("./pages/RequirementSummary"));
 const IdeaMarket = lazy(() => import("./pages/IdeaMarket"));
 const Rover = lazy(() => import("./pages/Rover"));
 const Developers = lazy(() => import("./pages/Developers"));
@@ -50,6 +51,7 @@ export default function App() {
           <Route path="/ideas" component={Ideas} />
           <Route path="/ideas/new" component={IdeaCreation} />
           <Route path="/requirements/chat" component={RequirementChat} />
+          <Route path="/requirements/summary" component={RequirementSummary} />
           <Route path="/idea-market" component={IdeaMarket} />
           <Route path="/discover"><Placeholder title="Discovery" /></Route>
           <Route path="/developers" component={Developers} />

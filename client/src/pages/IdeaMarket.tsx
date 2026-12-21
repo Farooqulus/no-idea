@@ -77,9 +77,10 @@ export default function IdeaMarket() {
           </div>
           <div className="market-header-actions">
             <Link href="/mode-select" className="text-link">Change path <ArrowRight size={14} /></Link>
-            <Link href="/ideas/new" className="button button-quiet"><Sparkles size={15} /> Share a signal</Link>
+            <Link href="/ideas/new?mode=market" className="button button-quiet"><Sparkles size={15} /> Share a signal</Link>
           </div>
         </header>
+        <p className="market-local-note" role="note">Your posts are saved in this browser for the demo. Backend community publishing, idea/patent screening, and real sale payments are not connected.</p>
         <div className="market-toolbar">
           <label className="market-search">
             <Search size={15} />

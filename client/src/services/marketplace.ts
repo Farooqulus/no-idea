@@ -16,6 +16,7 @@ export type AcquireIdeaResult =
   | { ok: false; error: "storage-unavailable" };
 
 const ACQUIRED_KEY = "noidea-acquired-ideas";
+const USER_MARKET_IDEAS_KEY = "noidea-user-market-ideas";
 
 const ideas: MarketIdea[] = [
   {
@@ -57,7 +58,55 @@ const ideas: MarketIdea[] = [
 ];
 
 export function listMarketIdeas(): MarketIdea[] {
-  return ideas;
+  return [...loadUserMarketIdeas().reverse(), ...ideas];
+}
+
+function loadUserMarketIdeas(): MarketIdea[] {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(USER_MARKET_IDEAS_KEY) || "[]");
+    if (!Array.isArray(value)) return [];
+    return value.filter((item): item is MarketIdea => Boolean(
+      item && typeof item === "object"
+      && typeof item.id === "string" && typeof item.title === "string"
+      && typeof item.summary === "string" && typeof item.domain === "string"
+      && typeof item.stage === "string" && typeof item.ask === "string"
+      && typeof item.signal === "string" && Array.isArray(item.tags)
+      && typeof item.owner === "string" && typeof item.updated === "string",
+    ));
+  } catch {
+    return [];
+  }
+}
+
+export function publishMarketIdea(draft: { title: string; description: string; problem: string; targetUsers: string; domain: string }): boolean {
+  if (!draft.title.trim() || !draft.description.trim()) return false;
+  const summary = [draft.description.trim(), draft.problem.trim() && `Tension: ${draft.problem.trim()}`, draft.targetUsers.trim() && `For: ${draft.targetUsers.trim()}`]
+    .filter((part): part is string => typeof part === "string" && part.length > 0)
+    .join(" ")
+    .slice(0, 400);
+  const tags = Array.from(new Set([draft.domain, ...draft.title.split(/\s+/).slice(0, 2)]
+    .map((tag) => tag.trim().toLowerCase())
+    .filter((tag) => tag.length > 0))).slice(0, 3);
+  const listing: MarketIdea = {
+    id: `market-user-${Date.now()}`,
+    title: draft.title.trim(),
+    summary,
+    domain: draft.domain.trim() || "Unspecified",
+    stage: "Novelty screening pending",
+    ask: "Price on request",
+    signal: "Local demo listing · backend review pending",
+    tags: tags.length ? tags : ["new idea"],
+    owner: "You",
+    updated: "Just now",
+  };
+
+  try {
+    const next = [...loadUserMarketIdeas(), listing];
+    localStorage.setItem(USER_MARKET_IDEAS_KEY, JSON.stringify(next));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function loadAcquiredIdeaIds(): string[] {
