@@ -929,3 +929,11 @@ h1,h2,h3,p { margin-top:0; }.hero-copy h1 { font-size:clamp(54px,7.1vw,108px); l
 
 .market-notice.error { border-left-color: var(--danger); background: rgba(213,131,114,.09); color: #e2bab2; }
 .market-notice.error > span { color: var(--danger); }
+
+/* Keep the requested landing-page headlines white rather than blue-highlighted. */
+.pixel-hero h1 span,
+.pixel-section-head h2 span,
+.pixel-routes-copy h2 span {
+  color: var(--pixel-white);
+  text-shadow: none;
+}

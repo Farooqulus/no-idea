@@ -77,7 +77,6 @@ export default function Home() {
       <section id="signal" className="pixel-hero">
         <div className="pixel-star-layer" aria-hidden="true" />
         <div className="pixel-hero-copy">
-          <p className="pixel-kicker"><span className="pixel-live-dot" /> INCOMING SIGNAL / 001</p>
           <h1>NO IDEA -<br /><span>IDEA TO</span><br />REALITY</h1>
           <p className="pixel-hero-lede">NO IDEA catches the thought before it has a name, gives it shape, and puts it in orbit with the people who can build it.</p>
           <div className="pixel-hero-actions">
